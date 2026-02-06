@@ -1,25 +1,43 @@
 # Devlog
 
+## Sat, Feb 7, 2026 — Scaffolding and figuring out the MVP
+
+[TODO]
+
+---
+
 ## Fri, Feb 6, 2026 — Scaffolding and figuring out the MVP
 
 **Duration:** ~1h
 
 **What I did:**
 
-- Built / refactored / debugged [what]
-- ...
+- Setup the repo and the structure for logging my progress.
+- Read a blog post on distributed caching.
+- Learned about caching.
+- Brainstormed about the MVP and what this package should include.
 
 **Key decision:**
-[If you made a non-trivial choice, one sentence here. Write a full doc in /docs/decisions/ if it's meaty.]
+
+Listed the things I'd include in this package. Here are the things that this project would server:
+
+- In memory caching
+- Distributed caching
+- Persistence of the cached data
+- Auto invalidation of the cached data
+- Metrics on the cache and the health status of the entire distributed network + local cache node
 
 **Where I stopped:**
-[Exact state. What file were you in. What was half-done. What was on your mind.]
+
+- Was reading the [blog post from Redis](https://redis.io/glossary/distributed-caching/). The section title was "Implementing distributed caching".
 
 **Next session pick up:**
-[THE most important field. One concrete action to start with. Not "continue working on X" but "write the test for Y" or "fix the serialization bug in Z".]
+
+- Next I'll finish reading the block and getting ideas around caching.
+- Learn a bit more about how distributed caching would actually work how the sync would work etc.
+- Afterwards, I will start handling the Todos of week 1.
 
 **Open questions:**
 
-- [Anything unresolved, a doubt, something to research]
-
----
+- How we'd perform the sync across all the nodes of a network. However I think first I will just implement the in-memory local caching before jumping in to the distributed caching solution.
+- How would the distributed-caching be managed? Should I use some kind of service or server how would it work?

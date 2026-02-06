@@ -15,8 +15,8 @@
 
 ### Icebox (ideas, not commitments)
 
-- In memory caching
-- Distributed caching
+- In memory caching.
+- Distributed caching.
   - Ability for the writing service to know if the entire caching network has the data synced or not. Something like:
 
     ```go
@@ -34,4 +34,6 @@
     isDone, err := goodyCache.Del(id)
     ```
 
-- In memory caching with persisted cache backups for preventing data loss
+- Persisted cache backups for preventing data loss. Both for local caching and network wide caching\*.
+- Auto invalidation of the cached data based on the usage pattern.
+- Metrics on the cache and the health status of the entire distributed network + local cache node.
