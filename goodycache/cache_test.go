@@ -234,3 +234,11 @@ func TestCopy_ReturnsDistinctMapWithSameEntries(t *testing.T) {
 		t.Fatalf("expected original map to remain unchanged, got %#v", original.data["a"])
 	}
 }
+
+func TestSizeLimit_SettingDataMustAddToTotalSize(t *testing.T) {
+	t.Error("Needs to be implemented")
+}
+
+func TestSizeLimit_SettingDataMustNotExceedMaxSize(t *testing.T) {
+	t.Error("Needs to be implemented")
+}

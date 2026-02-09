@@ -50,8 +50,12 @@ type MemStore struct {
 	CurrDataSize int64
 
 	data map[string]any // All the data in this store, kv pairs
+
+	Codec Codec
 }
 
+// NewStore creates creates MemStore and returns a pointer
+// TODO: Allow passing a config with different options than passing function args
 func NewStore(maxSize int64) *MemStore {
 	return &MemStore{
 		ID:           uuid.New().String(),
@@ -60,6 +64,7 @@ func NewStore(maxSize int64) *MemStore {
 		MaxDataSize:  maxSize,
 		CurrDataSize: 0,
 		data:         map[string]any{},
+		Codec:        NewDefaultCodec(EncryptionBase64),
 	}
 }
 
