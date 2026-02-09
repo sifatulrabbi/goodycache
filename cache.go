@@ -49,7 +49,7 @@ type MemStore struct {
 	MaxDataSize  int64
 	CurrDataSize int64
 
-	Data map[string]any // All the data in this store, kv pairs
+	data map[string]any // All the data in this store, kv pairs
 }
 
 func NewStore(maxSize int64) *MemStore {
@@ -59,14 +59,14 @@ func NewStore(maxSize int64) *MemStore {
 		UpdatedAt:    time.Now(),
 		MaxDataSize:  maxSize,
 		CurrDataSize: 0,
-		Data:         map[string]any{},
+		data:         map[string]any{},
 	}
 }
 
 // Get will return the entry at "k" else return error if not available.
 // The key "k" is case sensitive.
 func (store MemStore) Get(k string) (any, error) {
-	v, ok := store.Data[k]
+	v, ok := store.data[k]
 	if ok && v != nil {
 		return v, nil
 	}
@@ -77,11 +77,11 @@ func (store MemStore) Get(k string) (any, error) {
 // The key "k" is case sensitive.
 func (store *MemStore) Set(k string, v any) (*Trx, error) {
 	trx := NewTrx(OperationSet, k)
-	if oldValue, exist := store.Data[k]; exist {
+	if oldValue, exist := store.data[k]; exist {
 		trx.HadOld = true
 		trx.Old = oldValue
 	}
-	store.Data[k] = v
+	store.data[k] = v
 	trx.New = v
 	return &trx, nil
 }
@@ -90,11 +90,11 @@ func (store *MemStore) Set(k string, v any) (*Trx, error) {
 // The key "k" is case sensitive.
 func (store *MemStore) Del(k string) (*Trx, error) {
 	trx := NewTrx(OperationDel, k)
-	if oldValue, ok := store.Data[k]; !ok {
+	if oldValue, ok := store.data[k]; !ok {
 		trx.Success = false
 		return &trx, fmt.Errorf("no entry found for the key")
 	} else {
-		delete(store.Data, k)
+		delete(store.data, k)
 		trx.HadOld = true
 		trx.Old = oldValue
 		return &trx, nil
@@ -102,8 +102,8 @@ func (store *MemStore) Del(k string) (*Trx, error) {
 }
 
 func (store MemStore) Copy() MemStore {
-	dataCopy := make(map[string]any, len(store.Data))
-	maps.Copy(dataCopy, store.Data)
+	dataCopy := make(map[string]any, len(store.data))
+	maps.Copy(dataCopy, store.data)
 
 	return MemStore{
 		ID:           store.ID,
@@ -111,6 +111,6 @@ func (store MemStore) Copy() MemStore {
 		UpdatedAt:    store.UpdatedAt,
 		MaxDataSize:  store.MaxDataSize,
 		CurrDataSize: store.CurrDataSize,
-		Data:         dataCopy,
+		data:         dataCopy,
 	}
 }
