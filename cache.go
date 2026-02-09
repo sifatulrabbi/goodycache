@@ -1,0 +1,116 @@
+// Package goodycache
+package goodycache
+
+import (
+	"fmt"
+	"maps"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+const (
+	Mb           int64 = 1024 * 1024 * 1024
+	OperationSet       = "SET"
+	OperationGet       = "GET"
+	OperationDel       = "DEL"
+)
+
+type Trx struct {
+	ID        string
+	Timestamp time.Time
+	Success   bool
+	Operation string
+	Key       string
+
+	HadOld bool
+	Old    any // optional, only for undo/audit
+	New    any // optional, only for set
+}
+
+func NewTrx(op, k string) Trx {
+	return Trx{
+		Operation: op,
+		Key:       k,
+		ID:        uuid.New().String(),
+		Timestamp: time.Now(),
+		Success:   true,
+		HadOld:    false,
+		Old:       nil,
+		New:       nil,
+	}
+}
+
+type MemStore struct {
+	ID        string // The unique ID of this memory cache node. This would remain unique across the entire network
+	StartedAt time.Time
+	UpdatedAt time.Time
+
+	MaxDataSize  int64
+	CurrDataSize int64
+
+	Data map[string]any // All the data in this store, kv pairs
+}
+
+func NewStore(maxSize int64) *MemStore {
+	return &MemStore{
+		ID:           uuid.New().String(),
+		StartedAt:    time.Now(),
+		UpdatedAt:    time.Now(),
+		MaxDataSize:  maxSize,
+		CurrDataSize: 0,
+		Data:         map[string]any{},
+	}
+}
+
+// Get will return the entry at "k" else return error if not available.
+// The key "k" is case sensitive.
+func (store MemStore) Get(k string) (any, error) {
+	v, ok := store.Data[k]
+	if ok && v != nil {
+		return v, nil
+	}
+	return nil, fmt.Errorf("no entry found for the key")
+}
+
+// Set would either update the existing entry or create a new one.
+// The key "k" is case sensitive.
+func (store *MemStore) Set(k string, v any) (*Trx, error) {
+	trx := NewTrx(OperationSet, k)
+	if oldValue, exist := store.Data[k]; exist {
+		trx.HadOld = true
+		trx.Old = oldValue
+	}
+	store.Data[k] = v
+	trx.New = v
+	return &trx, nil
+}
+
+// Del will remove the entry if available else return an error.
+// The key "k" is case sensitive.
+func (store *MemStore) Del(k string) (*Trx, error) {
+	trx := NewTrx(OperationDel, k)
+	if oldValue, ok := store.Data[k]; !ok {
+		trx.Success = false
+		return &trx, fmt.Errorf("no entry found for the key")
+	} else {
+		delete(store.Data, k)
+		trx.HadOld = true
+		trx.Old = oldValue
+		return &trx, nil
+	}
+}
+
+func (store MemStore) Copy() MemStore {
+	dataCopy := make(map[string]any, len(store.Data))
+	maps.Copy(dataCopy, store.Data)
+
+	return MemStore{
+		ID:           store.ID,
+		StartedAt:    store.StartedAt,
+		UpdatedAt:    store.UpdatedAt,
+		MaxDataSize:  store.MaxDataSize,
+		CurrDataSize: store.CurrDataSize,
+		Data:         dataCopy,
+	}
+}
