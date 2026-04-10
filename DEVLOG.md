@@ -44,14 +44,22 @@ Listed the things I'd include in this package. Here are the things that this pro
 
 ## Fri, Apr 10, 2026 — Working on the in memory caching
 
-**Duration:**
+**Duration: ~1h**
 
 **What I did:**
+
+- Added tests for the codec that tests the codec for maps, structs, and nils
+- Found out that the not exported fields from a struct will simply vanish during the codec processing
 
 **Key decisions:**
 
 **Where I stopped:**
 
+- Need to figure out how else can I handle the distribution of the structs and nils
+- Or if should mention that the goodycache can't handle not exported fields during caching
+
 **Next session pick up:**
+
+- Figure out the cache storage + distribution logic
 
 **Open questions:**
