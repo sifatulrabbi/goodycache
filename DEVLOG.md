@@ -33,7 +33,7 @@ Listed the things I'd include in this package. Here are the things that this pro
 
 **Next session pick up:**
 
-- Next I'll finish reading the block and getting ideas around caching.
+- Next I'll finish reading the blog and getting ideas around caching.
 - Learn a bit more about how distributed caching would actually work how the sync would work etc.
 - Afterwards, I will start handling the Todos of week 1.
 
@@ -41,3 +41,17 @@ Listed the things I'd include in this package. Here are the things that this pro
 
 - How we'd perform the sync across all the nodes of a network. However I think first I will just implement the in-memory local caching before jumping in to the distributed caching solution.
 - How would the distributed-caching be managed? Should I use some kind of service or server how would it work?
+
+## Fri, Apr 10, 2026 — Working on the in memory caching
+
+**Duration:**
+
+**What I did:**
+
+**Key decisions:**
+
+**Where I stopped:**
+
+**Next session pick up:**
+
+**Open questions:**

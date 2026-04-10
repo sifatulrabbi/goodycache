@@ -1,4 +1,3 @@
-// Package goodycache
 package goodycache
 
 import (
@@ -6,7 +5,7 @@ import (
 	"maps"
 	"time"
 
-	"github.com/google/uuid"
+	"github.com/oklog/ulid/v2"
 )
 
 const (
@@ -32,7 +31,7 @@ func NewTrx(op, k string) Trx {
 	return Trx{
 		Operation: op,
 		Key:       k,
-		ID:        uuid.New().String(),
+		ID:        ulid.Make().String(),
 		Timestamp: time.Now(),
 		Success:   true,
 		HadOld:    false,
@@ -58,7 +57,7 @@ type MemStore struct {
 // TODO: Allow passing a config with different options than passing function args
 func NewStore(maxSize int64) *MemStore {
 	return &MemStore{
-		ID:           uuid.New().String(),
+		ID:           ulid.Make().String(),
 		StartedAt:    time.Now(),
 		UpdatedAt:    time.Now(),
 		MaxDataSize:  maxSize,
@@ -106,11 +105,14 @@ func (store *MemStore) Del(k string) (*Trx, error) {
 	}
 }
 
-func (store MemStore) Copy() MemStore {
+// Copy returns a copy of the current MemStore with all the data copied over.
+// This operation will consume memory since it's a full copy of the current
+// caches.
+func (store MemStore) Copy() *MemStore {
 	dataCopy := make(map[string]any, len(store.data))
 	maps.Copy(dataCopy, store.data)
 
-	return MemStore{
+	return &MemStore{
 		ID:           store.ID,
 		StartedAt:    store.StartedAt,
 		UpdatedAt:    store.UpdatedAt,

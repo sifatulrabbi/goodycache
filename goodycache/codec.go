@@ -16,15 +16,14 @@ type Codec interface {
 }
 
 type CodecWithEncryption struct {
-	encryption string
+	encryptionType string
 }
 
-func NewDefaultCodec(encryption string) CodecWithEncryption {
-	return CodecWithEncryption{encryption}
+func NewDefaultCodec(encryptionType string) CodecWithEncryption {
+	return CodecWithEncryption{encryptionType}
 }
 
-// For ensuring the implementation is correct
-var _ Codec = NewDefaultCodec(EncryptionBase64)
+var _ Codec = NewDefaultCodec(EncryptionBase64) // Ensuring the implementation is correct
 
 func (c CodecWithEncryption) Marshal(v any) (*string, error) {
 	raw, err := json.Marshal(v)
@@ -33,28 +32,39 @@ func (c CodecWithEncryption) Marshal(v any) (*string, error) {
 	}
 
 	var dataStr string
-	switch c.encryption {
+	switch c.encryptionType {
 	case EncryptionBase64:
 		dataStr = base64.StdEncoding.EncodeToString(raw)
 	default:
-		return nil, fmt.Errorf("invalid encryption %q selected for the codec", c.encryption)
+		return nil, fmt.Errorf("invalid encryption %q selected for the codec", c.encryptionType)
 	}
+
 	return &dataStr, err
 }
 
 func (c CodecWithEncryption) Unmarshal(data string, out any) error {
-	raw, err := base64.StdEncoding.DecodeString(data)
-	if err != nil {
-		return err
-	}
+	var (
+		raw []byte
+		err error
+	)
 
-	switch c.encryption {
+	switch c.encryptionType {
 	case EncryptionBase64:
-		if err = json.Unmarshal(raw, out); err != nil {
+		raw, err = base64.StdEncoding.DecodeString(data)
+		if err != nil {
+			fmt.Printf("Failed to decode the data with encryption %s. Error: %s\n",
+				c.encryptionType, err)
 			return err
 		}
 	default:
-		return fmt.Errorf("invalid encryption %q selected for the codec", c.encryption)
+		return fmt.Errorf("invalid encryption %q selected for the codec", c.encryptionType)
 	}
+
+	if err = json.Unmarshal(raw, out); err != nil {
+		fmt.Printf("Failed to unmarshal the stored data. Encryption: %s. Error: %s. \n",
+			c.encryptionType, err)
+		return err
+	}
+
 	return nil
 }
